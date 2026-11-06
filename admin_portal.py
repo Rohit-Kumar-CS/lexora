@@ -90,7 +90,7 @@ def inject_admin():
 @admin_bp.after_request
 def admin_headers(resp):
     resp.headers["Cache-Control"] = "no-store"
-    resp.headers["Referrer-Policy"] = "no-referrer"
+    resp.headers["Referrer-Policy"] = "same-origin"
     resp.headers["X-Frame-Options"] = "SAMEORIGIN"
     if resp.mimetype == "text/html":
         resp.headers["Content-Security-Policy"] = ("default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; "
