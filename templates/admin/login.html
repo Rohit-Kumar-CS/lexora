@@ -1,0 +1,6 @@
+{% extends 'admin/base.html' %}{% block title %}Admin login · Lexora{% endblock %}
+{% block content %}<div class="login card"><div class="mark big">L</div><h1>Lexora Admin</h1><p class="muted">Sign in to verify lawyers. This portal is separate from the Lexora website.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Username<input name="username" autocomplete="username" required autofocus></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<button class="btn primary block">Sign in</button></form></div>{% endblock %}

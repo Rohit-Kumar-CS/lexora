@@ -1,0 +1,17 @@
+{% extends 'admin/base.html' %}{% block title %}Lawyers · Lexora Admin{% endblock %}
+{% block content %}
+<h1>Lawyer verification</h1><p class="muted">New lawyers appear here automatically when they register or upload an ID. Open one, check the ID against their details, then approve or reject.</p>
+<div class="stats">
+  <a class="stat {{ 'on' if tab=='pending' }}" href="?tab=pending"><b>{{ counts.pending }}</b><span>Waiting for review</span></a>
+  <a class="stat {{ 'on' if tab=='verified' }}" href="?tab=verified"><b>{{ counts.verified }}</b><span>Verified</span></a>
+  <a class="stat {{ 'on' if tab=='rejected' }}" href="?tab=rejected"><b>{{ counts.rejected }}</b><span>Rejected</span></a>
+  <a class="stat {{ 'on' if tab=='none' }}" href="?tab=none"><b>{{ counts.none }}</b><span>No ID yet</span></a>
+  <a class="stat {{ 'on' if tab=='all' }}" href="?tab=all"><b>{{ counts.all }}</b><span>All lawyers</span></a></div>
+<form class="search" method="get"><input type="hidden" name="tab" value="{{ tab }}"><input name="q" value="{{ q }}" placeholder="Search name, email or Bar number"><button class="btn">Search</button></form>
+<div class="scroll"><table><thead><tr><th>Lawyer</th><th>Bar number</th><th>Specialization</th><th>ID submitted</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.u['first_name'] }} {{ r.u['last_name'] }}</b><small>{{ r.u['email'] }}</small></td><td>{{ r.u['bar_number'] or '—' }}</td><td>{{ r.u['specialization'] or '—' }}</td>
+<td>{{ r.sub.submitted_at.strftime('%Y-%m-%d') if r.sub else '—' }}</td>
+<td>{% if r.state=='verified' %}<span class="pill green">Verified</span>{% elif r.state=='pending' %}<span class="pill blue">Waiting</span>{% elif r.state=='rejected' %}<span class="pill red">Rejected</span>{% else %}<span class="pill amber">No ID</span>{% endif %}</td>
+<td><a class="btn small {{ 'primary' if r.state=='pending' }}" href="{{ url_for('admin.lawyer', uid=r.u['id']) }}">Review →</a></td></tr>
+{% else %}<tr><td colspan="6" class="empty">Nothing here{{ ' for this search' if q }}.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

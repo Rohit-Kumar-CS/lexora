@@ -1,0 +1,41 @@
+{% extends 'base_app.html' %}{% set active='cases' %}{% block title %}Add case · Lexora{% endblock %}{% block crumb %}Case management / Add case{% endblock %}
+{% block content %}
+<a class="eyebrow" href="{{ url_for('case_management') }}"><i class="bi bi-arrow-left"></i> Back to cases</a>
+<div class="page-head mt-2"><div><h1>Add a new case</h1><p>Start with the essentials. Keep your legal provisions, people, and deadlines connected.</p></div></div>
+<div class="stepper"><span class="on"><i class="bi bi-record-circle me-2"></i>1 &nbsp;Case details</span><span>○ &nbsp;2 &nbsp;Review &amp; create</span><span class="small">Draft · Not yet included in your caseload</span></div>
+<form method="post" enctype="multipart/form-data" id="caseForm" novalidate>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="add-grid">
+ <div class="stack">
+  <div class="lx-card"><h3>Case information</h3><div class="form-grid">
+    <div class="full"><label class="lx-label">Case title *</label><input class="lx-input" name="title" required value="{{ v.get('title','') }}" placeholder="e.g. Patel v. Westbridge Housing"></div>
+    <div><label class="lx-label">Client *</label><select class="lx-select" name="client_id" required><option value="">Select client</option>{% for c in clients %}<option value="{{ c.id }}" {{ 'selected' if v.get('client_id')==c.id|string }}>{{ c.full_name }} · {{ c.email }}</option>{% endfor %}</select>{% if not clients %}<div class="hint">No clients registered yet. Ask your client to create an account first.</div>{% endif %}</div>
+    <div><label class="lx-label">Case type *</label><select class="lx-select" name="case_type" required>{% for t in ['Property','Civil','Family','Employment','Consumer','Criminal'] %}<option {{ 'selected' if v.get('case_type')==t }}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="full"><label class="lx-label">Case summary *</label><textarea class="lx-textarea" name="summary" rows="4" required>{{ v.get('summary','') }}</textarea></div></div></div>
+  <div class="lx-card"><h3>Legal classification &amp; jurisdiction</h3><div class="form-grid">
+    <div><label class="lx-label">Act / code *</label><select class="lx-select" name="act">{% for a in ['Code of Civil Procedure, 1908','Indian Penal Code, 1860','Transfer of Property Act, 1882','Hindu Marriage Act, 1955','Industrial Disputes Act, 1947','Consumer Protection Act, 2019','Indian Contract Act, 1872'] %}<option {{ 'selected' if v.get('act')==a }}>{{ a }}</option>{% endfor %}</select></div>
+    <div><label class="lx-label">Section / order *</label><input class="lx-input" name="section" required value="{{ v.get('section','') }}" placeholder="Order XXXIX, Rules 1 &amp; 2"></div>
+    <div><label class="lx-label">Article (if applicable)</label><input class="lx-input" name="article" value="{{ v.get('article','') }}" placeholder="Not applicable"></div>
+    <div><label class="lx-label">Court / jurisdiction *</label><select class="lx-select" name="court">{% for a in ['Bombay City Civil Court','Delhi High Court','Supreme Court of India','District Court','Consumer Forum'] %}<option {{ 'selected' if v.get('court')==a }}>{{ a }}</option>{% endfor %}</select></div>
+    <div><label class="lx-label">Filing date *</label><input class="lx-input" type="date" name="filing_date" required value="{{ v.get('filing_date','') }}"></div>
+    <div><label class="lx-label">Next hearing</label><input class="lx-input" type="datetime-local" name="next_hearing" id="hearing" value="{{ v.get('next_hearing','') }}"></div></div></div>
+
+  <div class="lx-card"><div class="d-flex justify-content-between"><h3>Supporting documents</h3><span class="small text-primary fw-semibold">Optional</span></div>
+    <div class="dropzone" id="drop"><i class="bi bi-cloud-upload"></i><b>Drop documents here or browse files</b><span>PDF, DOCX, JPG · Up to 20 MB per file</span>
+      <input type="file" id="fileInput" name="documents" multiple accept=".pdf,.docx,.jpg,.jpeg,.png" hidden></div>
+    <ul class="files" id="fileList"></ul></div>
+ </div>
+ <aside class="stack">
+  <div class="lx-card"><h3>Case setup</h3>
+    <div class="mb-3"><label class="lx-label">Assigned lawyer *</label><select class="lx-select" disabled><option>{{ current_user.full_name }}</option></select></div>
+    <div class="mb-3"><label class="lx-label">Initial status *</label><select class="lx-select" name="status" id="status"><option>Pending</option><option>Solved</option></select></div>
+    <div><label class="lx-label">Priority level</label><select class="lx-select" name="priority_level" id="level">{% for p in ['Routine','Elevated','Urgent'] %}<option {{ 'selected' if v.get('priority_level')==p }}>{{ p }}</option>{% endfor %}</select></div>
+    <div class="score-box"><span>Suggested priority score</span><b id="score">45</b></div><div class="hint">Based on the hearing date and priority level. Review before creating this matter.</div></div>
+  <div class="tip"><i class="bi bi-lightbulb text-primary"></i><b>A strong start matters.</b>Add the exact legal provision and a concise case summary. These details keep search, tracking, and AI assistance relevant.<hr><span class="text-primary">Your next reference: {{ next_ref }}.</span></div>
+  <div class="small muted"><i class="bi bi-lock me-1"></i>Visible only to assigned team members and the linked client.</div>
+ </aside>
+</div>
+<div class="form-actions mt-4"><a class="lx-btn" href="{{ url_for('case_management') }}">Cancel</a><button class="lx-btn lx-btn-primary" id="saveBtn"><i class="bi bi-arrow-right"></i> Review &amp; create case</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/add_case.js') }}"></script>{% endblock %}

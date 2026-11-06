@@ -1,0 +1,56 @@
+{% extends 'base_app.html' %}{% from '_macros.html' import avatar %}{% set active = 'overview' if me else 'lawyers' %}{% block title %}{{ u.full_name }} · Lexora{% endblock %}{% block crumb %}{{ 'My profile' if me else 'Profile' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">{{ 'Lawyer' if u.role=='lawyer' else 'Client' }} profile</div><h1>{{ u.full_name }}</h1><p>{% if u.role=='lawyer' %}{{ u.specialization }}{% else %}Client account{% endif %}</p></div>
+  <div class="d-flex gap-2">{% if me %}<button class="lx-btn lx-btn-primary" id="editBtn"><i class="bi bi-pencil"></i> Edit profile</button>{% else %}<button class="lx-btn" data-call="{{ u.id }}" data-name="{{ u.full_name }}"><i class="bi bi-camera-video"></i> Video call</button><a class="lx-btn lx-btn-primary" href="{{ url_for('messages_page', to=u.id) }}"><i class="bi bi-chat-square"></i> Send message</a>{% endif %}</div></div>
+<div class="detail prof-grid">
+ <div class="stack">
+  <div class="lx-card text-center">{{ avatar(u, 96) }}
+    {% if me %}<form method="post" action="{{ url_for('profile_photo') }}" enctype="multipart/form-data" id="photoForm" class="photo-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="lx-btn lx-btn-sm"><i class="bi bi-camera"></i> {{ 'Change photo' if u.avatar else 'Add photo' }}<input type="file" name="photo" id="photoInput" accept=".jpg,.jpeg,.png,.webp" hidden></label>
+      {% if u.avatar %}<button class="lx-btn lx-btn-sm" name="remove" value="1">Remove</button>{% endif %}</form>{% endif %}
+    <h3 class="mt-3 mb-1" style="font-size:18px">{{ ('Adv. ' if u.role=='lawyer' else '') ~ u.full_name }}</h3>
+    {% if u.role=='lawyer' %}<div class="text-primary fw-semibold small">{{ u.specialization }}</div>
+      <div class="mt-2">{% if u.verified %}<span class="pill pill-green">Verified advocate</span>{% else %}<span class="pill pill-amber">Not verified yet</span>{% endif %}</div>{% if me and vstate and vstate != 'verified' %}<div class="mt-2"><a class="small" href="{{ url_for('verification') }}">{{ 'Submit your Lawyer ID' if vstate in ('none', 'rejected') else 'ID under review - view' }} →</a></div>{% endif %}
+      {% if u.rating_count %}<div class="mt-3 small"><i class="bi bi-star-fill" style="color:var(--amber)"></i> <b>{{ u.rating }}</b> <span class="muted">({{ u.rating_count }} reviews)</span></div>{% endif %}
+    {% else %}<div class="mt-2"><span class="pill pill-green">Client</span></div>{% endif %}
+    <hr><div class="d-flex justify-content-around"><div><b style="font-size:22px">{{ total }}</b><div class="muted small">{{ 'Cases handled' if u.role=='lawyer' else 'Cases' }}</div></div><div><b style="font-size:22px">{{ solved }}</b><div class="muted small">Solved</div></div>{% if u.role=='lawyer' %}<div><b style="font-size:22px">{{ u.experience_years or 0 }}</b><div class="muted small">Years exp.</div></div>{% endif %}</div></div>
+ </div>
+ <div class="stack">
+  {% if me %}<div class="lx-card" id="hearings"><div class="d-flex justify-content-between"><h3>Hearing notifications</h3><span class="small muted">{{ hearings|length }} upcoming</span></div>
+    {% for c in hearings %}{% set d = (c.next_hearing.date() - today).days %}<a class="hearing-row" href="{{ url_for('case_detail', case_id=c.id) }}"><div class="hdate"><b>{{ c.next_hearing|dfmt('%d') }}</b><span>{{ c.next_hearing|dfmt('%b') }}</span></div><div class="grow"><b>{{ c.title }}</b><small>{{ c.next_hearing|dfmt('%I:%M %p') }} · {{ c.court }} · {{ c.ref }}</small></div><span class="pill {{ 'pill-red' if d <= 3 else 'pill-amber' if d <= 7 else 'pill-blue' }}">{{ 'Today' if d == 0 else 'Tomorrow' if d == 1 else 'In ' ~ d ~ ' days' }}</span></a>
+    {% else %}<p class="muted small mb-0">No upcoming hearings. When a hearing date is set on one of your cases, it shows up here.</p>{% endfor %}</div>{% endif %}
+  <div class="lx-card" id="viewCard" {% if edit %}hidden{% endif %}><h3>About</h3>
+    <p class="muted">{{ u.bio or ('No bio added yet.' if not me else 'Add a short bio so others know more about you.') }}</p>
+    <div class="kv">
+      <div><small>Location</small><b>{{ u.city or 'Not set' }}</b></div>
+      <div><small>Languages</small><b>{{ u.languages or 'Not set' }}</b></div>
+      {% if u.role=='lawyer' %}<div><small>Bar enrollment no.</small><b>{{ u.bar_number or '—' }}</b></div><div><small>Member since</small><b>{{ u.created_at|dfmt('%b %Y') }}</b></div>{% endif %}
+      {% if private %}<div><small>Email</small><b>{{ u.email }}</b></div><div><small>Phone</small><b>{{ u.phone }}</b></div>
+      {% else %}<div class="full" style="grid-column:1/-1"><small>Contact</small><b class="muted">Email and phone are shared once you work together. <a href="{{ url_for('messages_page', to=u.id) }}">Send a message</a> to connect.</b></div>{% endif %}
+    </div></div>
+  {% if me %}<form class="lx-card" id="editCard" method="post" action="{{ url_for('profile') }}" {% if not edit %}hidden{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h3>Edit profile</h3>
+    <div class="form-grid">
+      <div><label class="lx-label">First name *</label><input class="lx-input" name="first_name" required value="{{ request.form.get('first_name', u.first_name) }}"></div>
+      <div><label class="lx-label">Last name *</label><input class="lx-input" name="last_name" required value="{{ request.form.get('last_name', u.last_name) }}"></div>
+      <div><label class="lx-label">Email</label><input class="lx-input" value="{{ u.email }}" disabled></div>
+      <div><label class="lx-label">Phone *</label><input class="lx-input" name="phone" required value="{{ request.form.get('phone', u.phone) }}"></div>
+      <div><label class="lx-label">City</label><input class="lx-input" name="city" value="{{ request.form.get('city', u.city or '') }}" placeholder="Mumbai, Maharashtra"></div>
+      <div><label class="lx-label">Languages</label><input class="lx-input" name="languages" value="{{ request.form.get('languages', u.languages or '') }}" placeholder="English, Hindi"></div>
+      {% if u.role=='lawyer' %}<div><label class="lx-label">Specialization *</label><input class="lx-input" name="specialization" value="{{ request.form.get('specialization', u.specialization or '') }}"></div>
+      <div><label class="lx-label">Years of experience</label><input class="lx-input" type="number" min="0" max="60" name="experience_years" value="{{ request.form.get('experience_years', u.experience_years or 0) }}"></div>{% endif %}
+      <div class="full"><label class="lx-label">Short bio</label><textarea class="lx-textarea" name="bio" maxlength="300" rows="3">{{ request.form.get('bio', u.bio or '') }}</textarea></div></div>
+    <div class="d-flex gap-2 mt-4"><button class="lx-btn lx-btn-primary">Save changes</button><button type="button" class="lx-btn" id="cancelEdit">Cancel</button></div></form>{% endif %}
+  {% if me and u.role == 'lawyer' %}<form class="lx-card danger-zone" id="delete" method="post" action="{{ url_for('delete_account') }}" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h3>Delete my account</h3>
+    <p class="muted">This <b>permanently</b> deletes your lawyer account and everything linked to it: <b>{{ dsum.cases }}</b> case(s) with their timelines, <b>{{ dsum.documents }}</b> uploaded document(s), <b>{{ dsum.messages }}</b> message(s), your Lawyer ID and your photo.
+      {% if dsum.clients %}<b>{{ dsum.clients }}</b> client(s) will lose their case(s). {% endif %}It cannot be undone.</p>
+    <label class="lx-label" for="delPassword">Your password</label><input class="lx-input mb-3" id="delPassword" name="password" type="password" required autocomplete="current-password">
+    <label class="lx-label" for="delConfirm">Type <b>DELETE</b> to confirm</label><input class="lx-input mb-3" id="delConfirm" name="confirm" placeholder="DELETE" autocomplete="off">
+    <label class="d-flex gap-2 small mb-3"><input type="checkbox" name="understand" id="delUnderstand"> <span>I understand this cannot be undone.</span></label>
+    <button class="lx-btn lx-btn-danger" id="delBtn" disabled><i class="bi bi-trash"></i> Delete my account and all its data</button></form>{% endif %}
+ </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/profile.js') }}"></script>{% endblock %}

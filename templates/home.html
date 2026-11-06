@@ -1,0 +1,46 @@
+{% extends 'base_public.html' %}{% block title %}Lexora · Smart legal case management{% endblock %}
+{% block content %}
+<div id="top"></div>
+<section class="hero">
+  <div>
+    <span class="tag"><i class="bi bi-stars"></i> Smart legal case management</span>
+    <h1>Every case. Every detail.<br>One clear view.</h1>
+    <p>Bring your cases, clients, and legal intelligence together. Less administration. More focus on what matters.</p>
+    <div class="hero-actions"><a class="lx-btn lx-btn-primary" href="{{ url_for('register') }}"><i class="bi bi-arrow-right"></i> Start your workspace</a><a class="lx-btn lx-btn-light" href="#platform">Explore the platform</a></div>
+    <div class="hero-bits"><span><i class="bi bi-check-circle"></i> Built for lawyers &amp; clients</span><span><i class="bi bi-check-circle"></i> Secure by design</span></div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-feats">
+      <div class="hero-feat"><span class="avatar"><i class="bi bi-briefcase"></i></span><div><b>Case tracking</b>Status, hearings and a full timeline for every matter.</div></div>
+      <div class="hero-feat"><span class="avatar"><i class="bi bi-folder2-open"></i></span><div><b>Secure documents</b>Upload, preview and keep files organized by case.</div></div>
+      <div class="hero-feat"><span class="avatar"><i class="bi bi-stars"></i></span><div><b>AI legal assistant</b>Ask questions about your case and prepare with confidence.</div></div>
+    </div>
+  </div>
+</section>
+<section class="assure">
+  <div><i class="bi bi-files"></i><span><b>One connected workspace</b>From first filing to final resolution</span></div>
+  <div><i class="bi bi-shield-check"></i><span><b>Confidential by design</b>Role-based access to every matter</span></div>
+  <div><i class="bi bi-stars"></i><span><b>Intelligence, with oversight</b>AI assistance. Human judgment.</span></div>
+</section>
+<section class="section" id="platform">
+  <div class="eyebrow">Less friction. More clarity.</div>
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-3"><h2 style="max-width:520px">A better way to move every case forward.</h2><p class="muted" style="max-width:320px">Replace scattered files and follow-ups with one organized, intelligent legal workspace.</p></div>
+  <div class="cards3">
+    <div class="cap"><i class="bi bi-briefcase"></i><h4>Keep every detail connected</h4><p>Organize cases by type, section, and article. See documents, hearings, and status in a single case timeline.</p><a href="{{ url_for('case_management') }}">Case management <i class="bi bi-arrow-up-right"></i></a></div>
+    <div class="cap"><i class="bi bi-people"></i><h4>Work better, together</h4><p>Give clients a clear view of their matters. Find specialized lawyers and start a direct conversation.</p><a href="{{ url_for('lawyer_directory') }}">Client collaboration <i class="bi bi-arrow-up-right"></i></a></div>
+    <div class="cap"><i class="bi bi-stars"></i><h4>Turn questions into clarity</h4><p>Explore provisions, summarize case facts, and prepare your next steps with a contextual AI assistant.</p><a href="{{ url_for('ai_assistant') }}">Legal intelligence <i class="bi bi-arrow-up-right"></i></a></div>
+  </div>
+</section>
+<section class="section alt" id="roles"><div class="two">
+  <div class="photo"><span><b>Better informed. Better connected.</b>One shared view. The right access for every role.</span></div>
+  <div><div class="eyebrow">Designed for both sides of the desk</div><h2>Your role. Your workspace.</h2>
+    <h5 class="mt-4">For lawyers</h5><p class="muted">Lead your practice with a complete view of your caseload, urgent priorities, and upcoming hearings.</p>
+    <ul class="checks"><li><i class="bi bi-check-circle"></i>Track all matters and manage client updates</li><li><i class="bi bi-check-circle"></i>Prioritize work with clear scores and deadlines</li></ul>
+    <h5>For clients</h5><p class="muted">Know where your case stands, what comes next, and who to speak to. No more chasing updates.</p>
+    <ul class="checks"><li><i class="bi bi-check-circle"></i>Follow your case from filing to resolution</li><li><i class="bi bi-check-circle"></i>Connect directly with the right legal expert</li></ul></div>
+</div></section>
+<section class="section text-center"><div class="eyebrow">A clear path from day one</div><h2>Get organized. Stay a step ahead.</h2>
+  <div class="cards3 text-start"><div class="step"><b>01</b><h4>Choose your workspace</h4><p>Register as a lawyer or client. Your experience is tailored to your role.</p></div><div class="step"><b>02</b><h4>Bring your cases together</h4><p>Add case details, connect your lawyer, and keep documents in context.</p></div><div class="step"><b>03</b><h4>Move forward with confidence</h4><p>Follow progress, prepare for hearings, and ask better legal questions.</p></div></div></section>
+<section class="cta"><div><h2>Bring clarity to your legal journey.</h2><p>One secure home for your cases, connections, and next steps.</p></div><a class="lx-btn lx-btn-primary" href="{{ url_for('register') }}"><i class="bi bi-arrow-right"></i> Create your free account</a></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}"></script>{% endblock %}

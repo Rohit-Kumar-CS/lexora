@@ -1,0 +1,25 @@
+{% extends 'base_app.html' %}{% from '_macros.html' import status_badge, priority, avatar %}
+{% set active='overview' %}{% block title %}Overview · Lexora{% endblock %}{% block crumb %}Overview{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Your personal legal workspace</div><h1>Welcome back, {{ current_user.first_name }}.</h1><p>Your matters, your updates, and a clear view of what comes next.</p></div>
+  <a class="lx-btn lx-btn-primary" href="{{ url_for('lawyer_directory') }}"><i class="bi bi-chat-square"></i> {{ 'Contact your lawyer' if lawyer else 'Find a lawyer' }}</a></div>
+<div class="stats">
+  <div class="stat"><div class="top">Total cases <span class="ic"><i class="bi bi-briefcase"></i></span></div><b>{{ '%02d'|format(total) }}</b><small>All your legal matters</small></div>
+  <div class="stat"><div class="top">Solved cases <span class="ic g"><i class="bi bi-check-circle"></i></span></div><b>{{ '%02d'|format(solved) }}</b><small>Successfully resolved</small></div>
+  <div class="stat"><div class="top">Pending cases <span class="ic a"><i class="bi bi-clock"></i></span></div><b>{{ '%02d'|format(pending) }}</b><small>{{ urgent }} need(s) your attention</small></div>
+</div>
+{% if upcoming %}<div class="banner warn"><div class="d-flex gap-3 align-items-center"><i class="bi bi-exclamation-triangle fs-5 text-warning"></i><div><b>One small step to keep your case moving</b><span>Upload any documents for {{ upcoming.title }} before the hearing on {{ upcoming.next_hearing|dfmt('%d %b') }}.</span></div></div><a class="lx-btn lx-btn-primary lx-btn-sm" href="{{ url_for('case_detail', case_id=upcoming.id) }}#upload"><i class="bi bi-upload"></i> Upload document</a></div>{% endif %}
+<div class="sec-head"><h2>Your cases</h2><a href="{{ url_for('case_management') }}">View case details →</a></div>
+<table class="lx-table"><thead><tr><th>Case / reference</th><th>Lawyer</th><th>Status</th><th>Priority</th><th>Next / closed</th><th></th></tr></thead><tbody>
+{% for c in cases %}<tr class="clickable" data-href="{{ url_for('case_detail', case_id=c.id) }}"><td><b>{{ c.title }}</b><small>{{ c.ref }}</small></td><td data-label="Lawyer">{{ c.lawyer.full_name }}</td><td data-label="Status">{{ status_badge(c) }}</td><td data-label="Priority">{{ priority(c) }}</td><td data-label="Next">{{ c.next_hearing|dfmt if c.status=='Pending' and c.next_hearing else 'Closed' if c.status=='Solved' else '—' }}</td><td><i class="bi bi-chevron-right"></i></td></tr>
+{% else %}<tr><td colspan="6" class="text-center muted py-5">No cases yet. Your lawyer will add your matters here.</td></tr>{% endfor %}</tbody></table>
+<div class="grid-2">
+  <div class="lx-card"><h3>Case progress &amp; priority</h3>
+    {% for c in cases %}<div class="watch {{ 'tint-green' if c.status=='Solved' else 'tint-amber' if c.priority_label=='Elevated' else 'tint-blue' if c.priority_label=='Routine' }}"><div class="r"><span>{{ c.title }}</span><span>{{ 100 if c.status=='Solved' else c.progress }}%</span></div><div class="track"><u style="width:{{ 100 if c.status=='Solved' else c.progress }}%"></u></div><small>{{ c.stage }} stage{{ ' · Priority ' ~ c.priority_score if c.status=='Pending' }}</small></div>{% else %}<p class="muted small">Progress appears once a case is created.</p>{% endfor %}</div>
+  <div class="lx-card"><h3>Your lawyer</h3>{% if lawyer %}<div class="d-flex gap-3 align-items-center mb-3">{{ avatar(lawyer, 48) }}<div><a href="{{ url_for('profile', user_id=lawyer.id) }}"><b>Adv. {{ lawyer.full_name }}</b></a><div class="muted small">{{ lawyer.specialization }}</div><div class="small" style="color:var(--green)">Verified advocate · {{ lawyer.city.split(',')[0] }}</div></div></div>
+    {% if last_msg %}<p class="muted small fst-italic">“{{ last_msg.body[:140] }}”</p>{% endif %}<a class="lx-btn lx-btn-block" href="{{ url_for('case_detail', case_id=cases[0].id) }}#messages"><i class="bi bi-chat-square"></i> Message {{ lawyer.first_name }}</a>{% else %}<p class="muted small">Find a lawyer to get started.</p><a class="lx-btn lx-btn-block" href="{{ url_for('lawyer_directory') }}">Browse lawyers</a>{% endif %}</div>
+</div>
+<div class="lx-card mt-4"><div class="d-flex justify-content-between"><h3>Recent activity</h3><span class="small text-primary">Latest updates</span></div>
+  {% for a in activity %}<div class="act"><div><b>{{ a.title }}</b><span>{{ a.case.title }} · {{ a.case.ref }}</span></div><time>{{ a.created_at|dfmt('%d %b, %I:%M %p') }}</time></div>{% else %}<p class="muted small">No updates yet.</p>{% endfor %}</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

@@ -1,0 +1,30 @@
+{% from '_macros.html' import avatar %}<!doctype html><html lang="en"><head>{% include '_head.html' %}<title>{% block title %}Lexora{% endblock %}</title></head>
+<body>
+{% set role = current_user.role %}
+<div class="scrim" id="scrim"></div>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark"><i class="bi bi-bank"></i></span>lexora</a>
+  <div class="ws-chip"><b>{{ current_user.last_name ~ ' & Associates' if role=='lawyer' else 'Personal workspace' }}</b><span>{{ 'LAWYER WORKSPACE' if role=='lawyer' else 'CLIENT PORTAL' }}</span></div>
+  <div class="nav-cap">Workspace</div>
+  <nav class="side-nav">
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active=='overview' }}"><i class="bi bi-grid"></i>Overview</a>
+    <a href="{{ url_for('case_management') }}" class="{{ 'active' if active=='cases' }}"><i class="bi bi-briefcase"></i>Case management</a>
+    <a href="{{ url_for('lawyer_directory') }}" class="{{ 'active' if active=='lawyers' }}"><i class="bi bi-people"></i>Lawyer directory</a>
+    <a href="{{ url_for('ai_assistant') }}" class="{{ 'active' if active=='ai' }}"><i class="bi bi-stars"></i>AI legal assistant</a>
+    <a href="{{ url_for('documents') }}" class="{{ 'active' if active=='documents' }}"><i class="bi bi-files"></i>Documents</a>
+    <a href="{{ url_for('messages_page') }}" class="{{ 'active' if active=='messages' }}"><i class="bi bi-chat-square"></i>Messages <span class="badge-n" id="navUnread" {% if not unread_count %}hidden{% endif %}>{{ unread_count }}</span></a>
+</nav>
+  <div class="private-card"><i class="bi bi-shield-check"></i><b>Private by design</b>Your cases. Your confidence.</div>
+  <a class="side-help" href="#"><i class="bi bi-question-circle me-2"></i>Help &amp; support</a>
+  <div class="side-user"><a href="{{ url_for('profile') }}" class="d-flex align-items-center gap-2" style="margin:0;color:inherit" title="My profile">{{ avatar(current_user, 34) }}<div><b>{{ current_user.full_name }}</b><span>{{ 'Advocate' if role=='lawyer' else 'Client account' }}</span></div></a><a href="{{ url_for('logout') }}" title="Sign out"><i class="bi bi-box-arrow-right"></i></a></div>
+</aside>
+<div class="app-main">
+  <div class="topbar"><div class="crumbs"><button class="menu-btn" id="menuBtn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="crumb-text">Workspace &nbsp;›&nbsp; <b>{% block crumb %}{% endblock %}</b></span></div>
+    <div class="right"><form action="{{ url_for('case_management') }}"><i class="bi bi-search"></i><input name="q" placeholder="Search cases…"></form><a href="{{ url_for('profile') }}#hearings" class="bell" title="Hearing notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>{% if hearing_alerts %}<span class="bell-n">{{ hearing_alerts }}</span>{% endif %}</a><a href="{{ url_for('profile') }}" title="My profile" style="display:inline-flex">{{ avatar(current_user, 36) }}</a></div></div>
+  <div class="page">{% include '_flash.html' %}{% block content %}{% endblock %}</div>
+  <div class="app-foot"><span>© 2026 Lexora · Smart Legal Case Management System</span><span><i class="bi bi-lock"></i> Secure workspace</span></div>
+</div>
+{% include '_call_ui.html' %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script><script src="{{ url_for('static', filename='js/call.js') }}"></script>{% block scripts %}{% endblock %}
+</body></html>

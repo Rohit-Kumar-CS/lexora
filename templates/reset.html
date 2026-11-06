@@ -1,0 +1,15 @@
+{% extends 'base_auth.html' %}{% block title %}Set a new password · Lexora{% endblock %}
+{% block toplink %}<span><a href="{{ url_for('login') }}"><b>Log in</b></a></span>{% endblock %}
+{% block content %}
+<div class="eyebrow"><i class="bi bi-shield-lock"></i> Secure reset</div><h1>Enter your code.</h1>
+<p class="muted">Type the 6-digit code we sent you and choose a new password. The code works for 10 minutes.</p>
+<form method="post" id="resetForm" novalidate>{{ form.csrf_token }}
+  <div class="mb-3"><label class="lx-label" for="identifier">Email or mobile number</label><input class="lx-input" id="identifier" name="identifier" required autocomplete="username" value="{{ request.form.get('identifier', request.args.get('id', '')) }}"></div>
+  <div class="mb-3"><label class="lx-label" for="code">6-digit code</label><input class="lx-input code-input" id="code" name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000"><div class="hint" id="codeHint">Check your email (and Spam) or your phone messages.</div></div>
+  <div class="mb-3"><label class="lx-label" for="password">New password</label><div class="lx-field"><input class="lx-input" id="password" name="password" type="password" required autocomplete="new-password"><button type="button" class="lx-icon" data-toggle-password="#password"><i class="bi bi-eye-slash"></i></button></div><div class="hint" id="pwHint">Use at least 12 characters, including a number and a symbol.</div></div>
+  <div class="mb-4"><label class="lx-label" for="confirm">Confirm password</label><div class="lx-field"><input class="lx-input" id="confirm" name="confirm" type="password" required autocomplete="new-password"></div><div class="hint" id="matchHint"></div></div>
+  <button class="lx-btn lx-btn-primary lx-btn-block"><i class="bi bi-check2"></i> Update password</button>
+</form>
+<p class="text-center small muted mt-4">No code yet? <a href="{{ url_for('forgot_password') }}">Send a new one</a></p>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/reset.js') }}"></script>{% endblock %}

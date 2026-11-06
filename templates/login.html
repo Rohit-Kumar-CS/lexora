@@ -1,0 +1,21 @@
+{% extends 'base_auth.html' %}{% block title %}Sign in · Lexora{% endblock %}
+{% block toplink %}<span>New to Lexora? <a href="{{ url_for('register') }}"><b>Create an account</b></a></span>{% endblock %}
+{% block content %}
+{% set role = v.get('role','client') %}
+<div class="eyebrow"><i class="bi bi-lock"></i> Secure sign in</div>
+<h1>Welcome back.</h1><p class="muted">Choose your role to enter your legal workspace.</p>
+<form method="post" id="loginForm" novalidate>{{ form.csrf_token }}
+  <div class="role-grid">
+    <label class="role-card {{ 'on' if role=='client' }}"><input type="radio" name="role" value="client" {{ 'checked' if role=='client' }}><i class="bi bi-person ic"></i><span class="dot"></span><b>Client</b><span>Track your legal matters</span></label>
+    <label class="role-card {{ 'on' if role=='lawyer' }}"><input type="radio" name="role" value="lawyer" {{ 'checked' if role=='lawyer' }}><i class="bi bi-briefcase ic"></i><span class="dot"></span><b>Lawyer</b><span>Manage your practice</span></label>
+  </div>
+  <div class="info-line" id="roleInfo"><i class="bi bi-arrow-right"></i><span>Client sign-in takes you to your personal case dashboard.</span></div>
+  <div class="mb-3"><label class="lx-label" for="email">Email address</label><div class="lx-field"><input class="lx-input" id="email" name="email" type="email" required autocomplete="username" value="{{ v.get('email','') }}"><span class="lx-icon"><i class="bi bi-envelope"></i></span></div></div>
+  <div class="mb-3"><label class="lx-label" for="password">Password</label><div class="lx-field"><input class="lx-input" id="password" name="password" type="password" required autocomplete="current-password"><button type="button" class="lx-icon" data-toggle-password="#password"><i class="bi bi-eye-slash"></i></button></div></div>
+  <div class="d-flex justify-content-between mb-4 small"><label><input type="checkbox" name="remember" class="me-2">Remember me</label><a href="{{ url_for('forgot_password') }}"><b>Forgot password?</b></a></div>
+  <button class="lx-btn lx-btn-primary lx-btn-block" id="submitBtn"><i class="bi bi-arrow-right"></i><span>Sign in as Client</span></button>
+  <p class="text-center small muted mt-3"><i class="bi bi-shield-check"></i> Your information stays private and protected.</p>
+</form>
+<hr><h6>Here to manage your practice?</h6><p class="muted small">Choose Lawyer above to access your caseload, client updates, and practice priorities.</p>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/login.js') }}"></script>{% endblock %}

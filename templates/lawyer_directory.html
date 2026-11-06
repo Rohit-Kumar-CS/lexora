@@ -1,0 +1,17 @@
+{% extends 'base_app.html' %}{% set active='lawyers' %}{% block title %}Find a lawyer · Lexora{% endblock %}{% block crumb %}Lawyer directory{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Find your legal expert</h1><p>Connect directly with verified lawyers. The right expertise starts with a conversation.</p></div></div>
+<div class="search-row"><div class="lx-field"><input class="lx-input" id="q" placeholder="Search by name, specialization or city"></div>
+  <select class="lx-select" id="city"><option value="">All cities</option><option>Mumbai</option><option>Delhi</option><option>Pune</option><option>Bengaluru</option></select><button class="lx-btn lx-btn-primary" id="searchBtn" style="height:50px"><i class="bi bi-search"></i> Search lawyers</button></div>
+<button class="lx-btn filter-toggle" id="filterToggle"><i class="bi bi-sliders"></i> Filters</button>
+<div class="dir">
+ <aside class="filter-card" id="filterCard"><div class="d-flex justify-content-between"><b>Filters</b><a href="#" id="reset" class="small">Reset</a></div>
+  <h6>Specialization</h6>{% for s in ['Property','Civil','Family','Employment','Criminal','Consumer','Corporate'] %}<label class="c"><input type="checkbox" class="spec" value="{{ s }}">{{ s }} law</label>{% endfor %}
+  <h6>Experience</h6><select class="lx-select" id="exp"><option value="0">Any</option><option value="5">5+ years</option><option value="10">10+ years</option><option value="15">15+ years</option></select>
+  <h6>Language</h6><select class="lx-select" id="lang"><option value="">Any</option><option>English</option><option>Hindi</option><option>Marathi</option><option>Gujarati</option></select>
+  <label class="c mt-4"><input type="checkbox" id="verified"><b class="text-dark">Verified lawyers only</b></label></aside>
+ <section><div class="d-flex justify-content-between mb-3"><b id="count">…</b><span class="small muted">Sort by: <b class="text-dark">Recommended</b></span></div><div class="lawyers" id="list"></div>
+  <p class="small muted mt-3"><i class="bi bi-shield-check"></i> Credentials verified. Consultations and fees are agreed directly with your lawyer.</p></section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/lawyer_directory.js') }}"></script>{% endblock %}

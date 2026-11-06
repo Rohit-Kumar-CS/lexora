@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head>{% include '_head.html' %}<title>{% block title %}Lexora{% endblock %}</title></head>
+<body><div class="auth">
+<aside class="auth-side">
+  <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark"><i class="bi bi-bank"></i></span>lexora</a>
+  <div class="eyebrow mt-5" style="color:#9fb0d3">Clarity at every stage</div>
+  <h1 style="margin-top:20px">Your legal world.<br>Connected.</h1>
+  <p>A secure space for lawyers and clients to manage what matters, together.</p>
+  <div class="path"><i class="bi bi-folder2-open"></i><h4>From uncertainty to a clear path.</h4>
+    <div class="s"><i class="bi bi-check2"></i><div><b>Case registered</b>Every detail, organized</div></div>
+    <div class="s"><i class="bi bi-check2"></i><div><b>Your lawyer, connected</b>The right support at your side</div></div>
+    <div class="s"><i class="bi bi-arrow-right on"></i><div><b>Next steps, made clear</b>Updates that keep you informed</div></div></div>
+  <ul class="auth-points"><li><i class="bi bi-check-circle"></i>Role-based access to your cases</li><li><i class="bi bi-check-circle"></i>Private documents and conversations</li><li><i class="bi bi-check-circle"></i>AI assistance with human oversight</li></ul>
+  <div class="mt-auto small" style="color:#9fb0d3"><i class="bi bi-shield-check"></i> Built around your confidentiality.</div>
+</aside>
+<main class="auth-main">
+  <div class="auth-top"><a href="{{ url_for('home') }}"><i class="bi bi-arrow-left"></i> Back to home</a>{% block toplink %}{% endblock %}</div>
+  <div class="auth-box">{% include '_flash.html' %}{% block content %}{% endblock %}</div>
+  <div class="small muted text-center">Privacy policy &nbsp;&nbsp; Terms of service &nbsp;&nbsp; Need help?</div>
+</main></div>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>{% block scripts %}{% endblock %}
+</body></html>

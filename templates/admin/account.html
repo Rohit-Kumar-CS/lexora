@@ -1,0 +1,7 @@
+{% extends 'admin/base.html' %}{% block title %}Account · Lexora Admin{% endblock %}
+{% block content %}<h1>Your account</h1><div class="card narrow"><h2>Change password</h2>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Current password<input name="current" type="password" autocomplete="current-password" required></label>
+<label>New password (min 10 characters)<input name="new" type="password" autocomplete="new-password" required minlength="10"></label>
+<label>New password again<input name="again" type="password" autocomplete="new-password" required></label>
+<button class="btn primary">Change password</button></form></div>{% endblock %}

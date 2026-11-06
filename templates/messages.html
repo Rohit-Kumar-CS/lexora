@@ -1,0 +1,13 @@
+{% extends 'base_app.html' %}{% set active='messages' %}{% block title %}Messages · Lexora{% endblock %}{% block crumb %}Messages{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Messages</h1><p>{{ 'Talk to your clients securely, all in one place.' if current_user.role=='lawyer' else 'Chat directly with your lawyer. Start from the lawyer directory to reach someone new.' }}</p></div>
+  {% if current_user.role=='client' %}<a class="lx-btn lx-btn-primary" href="{{ url_for('lawyer_directory') }}"><i class="bi bi-search"></i> Find a lawyer</a>{% endif %}</div>
+<div class="mail" data-to="{{ to or '' }}" data-me="{{ current_user.id }}">
+  <div class="mail-list"><div id="convs"><p class="muted small p-3">Loading…</p></div></div>
+  <div class="mail-thread">
+    <div class="thread-head" id="tHead" hidden><button class="back-btn" id="backBtn" aria-label="Back to conversations"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span id="tAv"></span><div><a id="tName" href="#"><b></b></a><div class="muted small" id="tSub"></div></div><button class="lx-btn lx-btn-sm ms-auto" id="vcBtn" data-call="" data-name=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span class="lbl"> Video call</span></button></div>
+    <div class="thread-body" id="tBody"><div class="empty"><i class="bi bi-chat-dots"></i><p>Select a conversation to start messaging.</p></div></div>
+    <div class="thread-in" id="tIn" hidden><input class="lx-input" id="mInput" placeholder="Write a message…" maxlength="1000" autocomplete="off"><button class="lx-btn lx-btn-primary" id="mSend"><i class="bi bi-send"></i> Send</button></div>
+  </div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/messages.js') }}"></script>{% endblock %}

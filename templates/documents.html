@@ -1,0 +1,18 @@
+{% extends 'base_app.html' %}{% from '_macros.html' import file_icon, status_badge %}{% set active='documents' %}{% block title %}Documents · Lexora{% endblock %}{% block crumb %}Documents{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Documents</h1><p>{{ total }} file{{ '' if total==1 else 's' }} across {{ cases|length }} case{{ '' if cases|length==1 else 's' }}, grouped by case.</p></div></div>
+<div class="filters"><div class="grow lx-field"><input class="lx-input" id="docSearch" placeholder="Search documents or cases…"></div></div>
+{% for c in cases %}{% set items = by_case.get(c.id, []) %}
+<details class="doc-sec" id="case-{{ c.id }}" open data-text="{{ (c.title ~ ' ' ~ c.ref)|lower }}">
+  <summary><div class="grow"><b><a href="{{ url_for('case_detail', case_id=c.id) }}">{{ c.title }}</a></b><div class="muted small">{{ c.ref }} · {{ c.case_type }}</div></div>{{ status_badge(c) }}<span class="count">{{ items|length }}</span></summary>
+  <div class="doc-sec-body">
+    {% for d in items %}<div class="doc" data-name="{{ d.original_name|lower }}">{{ file_icon(d.original_name) }}<div><a href="{{ url_for('view_document', doc_id=d.id) }}" class="doc-open" data-name="{{ d.original_name }}" data-dl="{{ url_for('download_document', doc_id=d.id) }}" style="color:var(--ink);font-weight:600">{{ d.original_name }}</a><small>{{ d.uploader_name }} · {{ d.uploaded_at|dfmt('%d %b %Y') }} · {{ human_size(d.size) }}</small></div><a class="dl" href="{{ url_for('download_document', doc_id=d.id) }}" title="Download"><i class="bi bi-download"></i></a></div>
+    {% else %}<p class="muted small empty-note">No documents for this case yet.</p>{% endfor %}
+    <form method="post" action="{{ url_for('upload_documents', case_id=c.id) }}" enctype="multipart/form-data" class="up-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="documents">
+      <label class="lx-btn lx-btn-sm"><i class="bi bi-upload"></i> Upload to this case<input type="file" name="documents" class="doc-up" multiple accept=".pdf,.docx,.jpg,.jpeg,.png" hidden></label></form>
+  </div></details>
+{% else %}<div class="lx-card"><p class="muted mb-0">No cases yet, so there are no documents. Documents appear here once a case is created.</p></div>{% endfor %}
+<p class="muted small d-none" id="noMatch">No documents or cases match your search.</p>
+{% endblock %}
+{% block scripts %}{% include '_doc_modal.html' %}<script src="{{ url_for('static', filename='js/doc_viewer.js') }}"></script><script src="{{ url_for('static', filename='js/documents.js') }}"></script>{% endblock %}

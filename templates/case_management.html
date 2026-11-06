@@ -1,0 +1,22 @@
+{% extends 'base_app.html' %}{% set active='cases' %}{% block title %}Case management · Lexora{% endblock %}{% block crumb %}Case management{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Case management</h1><p>Every matter, organized. Add cases, track progress, and stay ahead of deadlines.</p></div>
+  {% if current_user.role=='lawyer' %}<a class="lx-btn lx-btn-primary" href="{{ url_for('add_case') }}"><i class="bi bi-plus-lg"></i> Add new case</a>{% endif %}</div>
+<div class="stats four">
+  <div class="stat"><i class="bi bi-briefcase"></i><div><b id="cAll">–</b><br><small class="muted">All cases</small></div></div>
+  <div class="stat"><i class="bi bi-check-circle" style="color:var(--green)"></i><div><b id="cSolved">–</b><br><small class="muted">Solved</small></div></div>
+  <div class="stat"><i class="bi bi-clock" style="color:var(--amber)"></i><div><b id="cPending">–</b><br><small class="muted">Pending</small></div></div>
+  <div class="stat"><i class="bi bi-exclamation-triangle" style="color:var(--red)"></i><div><b id="cUrgent">–</b><br><small class="muted">Urgent priorities</small></div></div>
+</div>
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 tabs-row"><div class="tabs" id="tabs"><button class="on" data-tab="all">All cases</button><button data-tab="pending">Pending</button><button data-tab="solved">Solved</button><button data-tab="urgent">Urgent</button><button data-tab="reopened">Reopened</button></div><button class="lx-btn lx-btn-sm" id="exportBtn"><i class="bi bi-download"></i> Export cases</button></div>
+<div class="filters">
+  <div class="grow lx-field"><input class="lx-input" id="q" placeholder="Search by case name, reference, or client" value="{{ request.args.get('q','') }}"></div>
+  <select class="lx-select f-sel" id="type"><option value="">All case types</option>{% for t in ['Property','Civil','Family','Employment','Consumer','Criminal'] %}<option>{{ t }}</option>{% endfor %}</select>
+  <input class="lx-input f-sel" id="section" placeholder="Section / article">
+  <select class="lx-select f-sel" id="priority"><option value="">Priority: All</option><option value="urgent">Urgent</option><option value="elevated">Elevated</option><option value="routine">Routine</option></select>
+</div>
+<table class="lx-table"><thead><tr><th>Case / reference</th><th>{{ 'Client' if current_user.role=='lawyer' else 'Lawyer' }}</th><th>Type / provision</th><th>Status</th><th>Priority score</th><th>Next / closed</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="7" class="text-center muted py-5">Loading…</td></tr></tbody></table>
+<div class="pager"><span id="showing"></span><div id="pages"></div></div>
+<div class="note-card"><b><i class="bi bi-info-circle text-primary me-2"></i>A clearer way to prioritize</b>Scores combine upcoming hearings, filing deadlines, and required actions. Urgent is a priority label, not a case status.<div class="mt-2 small"><span class="score-urgent">85–100 · Urgent</span> &nbsp; <span class="score-elevated">60–84 · Elevated</span> &nbsp; <span class="score-routine">1–59 · Routine</span> &nbsp; <span style="color:var(--green)">Solved cases · Closed</span></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/case_management.js') }}"></script>{% endblock %}

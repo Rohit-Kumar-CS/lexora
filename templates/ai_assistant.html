@@ -1,0 +1,34 @@
+{% extends 'base_app.html' %}{% set active='ai' %}{% block title %}AI legal assistant · Lexora{% endblock %}{% block crumb %}AI legal assistant{% endblock %}
+{% block content %}
+{% set lawyer = current_user.role == 'lawyer' %}
+<div class="page-head"><div><h1>AI legal assistant</h1><p>{{ 'Research, case preparation and clearer next steps for your matters.' if lawyer else 'Ask about your case in simple words, or any general legal question.' }}</p></div><button class="lx-btn lx-btn-primary" id="newChat"><i class="bi bi-plus-lg"></i> New conversation</button></div>
+{% if not ai_ready %}<div class="flash flash-warning"><b>The AI assistant is not set up on this server.</b> The site owner needs to put <code>GROQ_API_KEY</code> in the <code>.env</code> file inside the project folder (the folder that contains <code>app.py</code>) and restart the server. Run <code>flask --app app check</code> to test it.</div>{% endif %}
+<div class="ai-grid">
+ <div class="chat"><div class="chat-head"><span class="avatar"><i class="bi bi-stars"></i></span><div><b id="chatTitle">Legal Q&amp;A</b><small>Powered by Groq · LLaMA · India</small></div></div>
+  <div class="ctx"><label for="caseSel" class="small me-2"><i class="bi bi-paperclip"></i> Ask about:</label>
+    <select id="caseSel" class="lx-select" style="height:38px;width:auto;max-width:100%;display:inline-block"><option value="">General legal question (no case)</option>
+      {% for c in cases %}<option value="{{ c.id }}" {{ 'selected' if linked and linked.id == c.id }}>{{ c.ref }} · {{ c.title }}</option>{% endfor %}</select></div>
+  <div class="chat-body" id="body"></div>
+  <div class="chat-in"><div class="box"><input id="msg" placeholder="Type your question…" maxlength="2000" autocomplete="off"><button id="send" aria-label="Send"><i class="bi bi-arrow-up"></i></button></div><p>AI can make mistakes. Check current law and sources. Not a substitute for legal advice.</p></div></div>
+ <aside>
+  <div class="side-card" id="linkedCard" hidden><h4>Linked case</h4><span class="pill" id="lcStatus"></span><div class="mt-3"><b id="lcTitle"></b></div><div class="muted" id="lcRef"></div><hr>
+    <div class="muted"><span id="lcParty"></span><br>Next hearing: <span id="lcHearing"></span><br>Stage: <span id="lcStage"></span></div><a class="d-block mt-3" id="lcLink" href="#">View full case →</a></div>
+  <div class="side-card"><h4>Keep exploring</h4>
+    {% if lawyer %}
+    <button class="q case-only" data-q="Summarize this case and list the key legal issues."><span><i class="bi bi-stars me-2"></i>Summarize this case</span><i class="bi bi-arrow-up-right"></i></button>
+    <button class="q case-only" data-q="Draft a hearing preparation checklist for this matter."><span><i class="bi bi-stars me-2"></i>Draft a hearing checklist</span><i class="bi bi-arrow-up-right"></i></button>
+    <button class="q case-only" data-q="Explain the legal provision involved in this case and what must be established."><span><i class="bi bi-stars me-2"></i>Explain the legal provision</span><i class="bi bi-arrow-up-right"></i></button>
+    <button class="q general-only" data-q="Outline the procedure and key requirements for an interim injunction in India."><span><i class="bi bi-stars me-2"></i>Interim injunction procedure</span><i class="bi bi-arrow-up-right"></i></button>
+    {% else %}
+    <button class="q case-only" data-q="Explain my case to me in simple words."><span><i class="bi bi-stars me-2"></i>Explain my case simply</span><i class="bi bi-arrow-up-right"></i></button>
+    <button class="q case-only" data-q="What should I prepare before my next hearing?"><span><i class="bi bi-stars me-2"></i>Prepare for my hearing</span><i class="bi bi-arrow-up-right"></i></button>
+    <button class="q case-only" data-q="Which documents might I need for this case, and what happens next?"><span><i class="bi bi-stars me-2"></i>Documents &amp; next steps</span><i class="bi bi-arrow-up-right"></i></button>
+    <button class="q general-only" data-q="What are the usual stages of a civil case in India?"><span><i class="bi bi-stars me-2"></i>Stages of a civil case</span><i class="bi bi-arrow-up-right"></i></button>
+    {% endif %}</div>
+  <div class="small muted"><i class="bi bi-shield-check"></i> Only your own cases can be used. The AI sees the case details and document names, not the contents of your files.</div>
+ </aside>
+</div>
+<script type="application/json" id="caseData">{{ ai_cases|tojson }}</script>
+<input type="hidden" id="role" value="{{ current_user.role }}"><input type="hidden" id="firstName" value="{{ current_user.first_name }}">
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/markdown.js') }}"></script><script src="{{ url_for('static', filename='js/ai_assistant.js') }}"></script>{% endblock %}

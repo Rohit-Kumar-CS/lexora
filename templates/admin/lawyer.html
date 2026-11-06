@@ -1,0 +1,39 @@
+{% extends 'admin/base.html' %}{% block title %}{{ u['first_name'] }} {{ u['last_name'] }} · Lexora Admin{% endblock %}
+{% block content %}
+<a class="muted" href="{{ url_for('admin.dashboard') }}">← All lawyers</a>
+<h1>{{ u['first_name'] }} {{ u['last_name'] }}
+  {% if state=='verified' %}<span class="pill green">Verified</span>{% elif state=='pending' %}<span class="pill blue">Waiting for review</span>{% elif state=='rejected' %}<span class="pill red">Rejected</span>{% else %}<span class="pill amber">No ID yet</span>{% endif %}</h1>
+<div class="grid2">
+ <div class="stack">
+  <div class="card"><h2>Registered details</h2><dl>
+    <div><dt>Email</dt><dd>{{ u['email'] }}</dd></div><div><dt>Phone</dt><dd>{{ u['phone'] }}</dd></div>
+    <div><dt>Bar enrollment no.</dt><dd>{{ u['bar_number'] or '—' }}</dd></div><div><dt>Specialization</dt><dd>{{ u['specialization'] or '—' }}</dd></div>
+    <div><dt>City</dt><dd>{{ u['city'] or '—' }}</dd></div><div><dt>Registered on</dt><dd>{{ u.created_at.strftime('%Y-%m-%d') }}</dd></div></dl>
+    <p class="muted small">The name and Bar enrollment number printed on the ID must match these details.</p></div>
+  <div class="card"><h2>Decision</h2>
+    {% if latest %}
+    <form method="post" action="{{ url_for('admin.decide', uid=u['id']) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if state != 'verified' %}<button class="btn primary block" name="decision" value="approve">Approve and verify</button><hr>{% endif %}
+      <label>Reason (shown to the lawyer if you reject)<textarea name="note" maxlength="300" placeholder="e.g. Photo is blurry / name does not match the ID"></textarea></label>
+      {% if state != 'rejected' and state != 'verified' %}<button class="btn block" name="decision" value="reject">Reject</button>{% endif %}
+      {% if state == 'verified' %}<button class="btn danger block" name="decision" value="revoke" data-confirm="Remove the verified badge from this lawyer?">Remove verification</button>{% endif %}
+    </form>
+    {% else %}<p class="muted">This lawyer has not uploaded an ID, so they cannot be approved yet.</p>{% endif %}</div>
+  <div class="card danger"><h2>Delete this lawyer</h2>
+    <p class="muted small">Permanently removes the account, their Lawyer ID and photo, and all their chat messages.
+      {% if fp.cases %}<b>They also have {{ fp.cases }} case(s) with {{ fp.documents }} document(s)</b> that belong to their clients.{% else %}They have no cases.{% endif %} This cannot be undone.</p>
+    <form method="post" action="{{ url_for('admin.delete_lawyer', uid=u['id']) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if fp.cases %}<label class="check"><input type="checkbox" name="with_cases" value="1"><span>Also permanently delete their {{ fp.cases }} case(s) and {{ fp.documents }} document(s)</span></label>{% endif %}
+      <label>Type the lawyer's email to confirm<input name="confirm_email" autocomplete="off" placeholder="{{ u['email'] }}" required></label>
+      <button class="btn danger block" data-confirm="Delete {{ u['first_name'] }} {{ u['last_name'] }} permanently? This cannot be undone.">Delete lawyer permanently</button></form></div>
+  {% if audit %}<div class="card"><h2>Recent decisions</h2>{% for a in audit %}<p class="small"><b>{{ a['admin'] }}</b> · {{ a['action'] }} · {{ a.at.strftime('%Y-%m-%d %H:%M') }}{% if a['note'] %}<br><span class="muted">{{ a['note'] }}</span>{% endif %}</p>{% endfor %}</div>{% endif %}
+ </div>
+ <div class="card"><h2>Submitted ID</h2>
+  {% if latest %}<p class="muted small">{{ latest['original_name'] }} · uploaded {{ latest.submitted_at.strftime('%Y-%m-%d %H:%M') }}</p>
+   {% if latest['original_name'].lower().endswith('.pdf') %}<iframe src="{{ url_for('admin.id_file', sid=latest['id']) }}" title="Lawyer ID"></iframe>
+   {% else %}<a href="{{ url_for('admin.id_file', sid=latest['id']) }}" target="_blank" rel="noopener"><img class="idimg" src="{{ url_for('admin.id_file', sid=latest['id']) }}" alt="Lawyer ID"></a>{% endif %}
+   <p><a class="small" href="{{ url_for('admin.id_file', sid=latest['id']) }}" target="_blank" rel="noopener">Open full size ↗</a> · <a class="small" href="{{ url_for('admin.id_file', sid=latest['id'], dl=1) }}">Download</a></p>
+   {% if subs|length > 1 %}<p class="muted small">{{ subs|length - 1 }} older upload(s) were replaced.</p>{% endif %}
+  {% else %}<p class="muted">Nothing uploaded yet.</p>{% endif %}</div>
+</div>
+{% endblock %}

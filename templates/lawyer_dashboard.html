@@ -1,0 +1,27 @@
+{% extends 'base_app.html' %}{% from '_macros.html' import status_badge, priority %}
+{% set active='overview' %}{% block title %}Overview · Lexora{% endblock %}{% block crumb %}Overview{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">{{ today.strftime('%A, %d %B %Y') }}</div><h1>{{ greeting }}, {{ current_user.first_name }}.</h1><p>Here's the latest across your practice. Let's move things forward.</p></div>
+  <a class="lx-btn lx-btn-primary" href="{{ url_for('add_case') }}"><i class="bi bi-plus-lg"></i> Add new case</a></div>
+{% if vstate != 'verified' %}<div class="banner warn"><div><b><i class="bi bi-patch-check me-2"></i>{% if vstate == 'none' %}Submit your Lawyer ID to get verified{% elif vstate == 'pending' %}Your Lawyer ID is under review{% else %}Your Lawyer ID was not accepted{% endif %}</b>
+  <span>{% if vstate == 'none' %}Upload your ID card or Bar Council certificate. Once it is approved, the verified badge appears on your profile.{% elif vstate == 'pending' %}The admin team is checking it. Refresh this page to see the result. You can keep using Lexora meanwhile.{% else %}Reason: {{ vnote }}. Please submit a clearer or correct ID.{% endif %}</span></div>
+  {% if vstate != 'pending' %}<a class="lx-btn lx-btn-sm lx-btn-primary" href="{{ url_for('verification') }}">{{ 'Submit ID' if vstate == 'none' else 'Submit again' }}</a>{% else %}<a class="lx-btn lx-btn-sm" href="{{ url_for('verification') }}">View status</a>{% endif %}</div>{% endif %}
+<div class="stats">
+  <div class="stat"><div class="top">Total cases <span class="ic"><i class="bi bi-briefcase"></i></span></div><b>{{ '%02d'|format(total) }}</b><small>All matters in your practice</small></div>
+  <div class="stat"><div class="top">Solved cases <span class="ic g"><i class="bi bi-check-circle"></i></span></div><b>{{ '%02d'|format(solved) }}</b><small>{{ rate }}% overall resolution rate</small></div>
+  <div class="stat"><div class="top">Pending cases <span class="ic a"><i class="bi bi-clock"></i></span></div><b>{{ '%02d'|format(pending) }}</b><small>{{ urgent }} require urgent attention</small></div>
+</div>
+{% if upcoming %}<div class="banner"><div class="d-flex gap-3 align-items-center"><span class="avatar" style="background:#fff"><i class="bi bi-calendar3"></i></span><div><b>Your next hearing is in {{ (upcoming.next_hearing.date()-today).days }} day(s)</b><span>{{ upcoming.title }} · {{ upcoming.next_hearing|dfmt('%d %b, %I:%M %p') }} · {{ upcoming.court }}</span></div></div><a class="lx-btn lx-btn-sm" href="{{ url_for('case_detail', case_id=upcoming.id) }}"><i class="bi bi-arrow-up-right"></i> Prepare case</a></div>{% endif %}
+<div class="sec-head"><h2>Recent cases</h2><a href="{{ url_for('case_management') }}">View all {{ total }} cases →</a></div>
+<table class="lx-table"><thead><tr><th>Case / reference</th><th>Client</th><th>Status</th><th>Priority</th><th>Next / closed</th><th></th></tr></thead><tbody>
+{% for c in recent %}<tr class="clickable" data-href="{{ url_for('case_detail', case_id=c.id) }}"><td><b>{{ c.title }}</b><small>{{ c.ref }}</small></td><td data-label="Client">{{ c.client.full_name }}</td><td data-label="Status">{{ status_badge(c) }}</td><td data-label="Priority">{{ priority(c) }}</td><td data-label="Next">{{ c.next_hearing|dfmt if c.status=='Pending' and c.next_hearing else 'Closed' if c.status=='Solved' else '—' }}</td><td><i class="bi bi-chevron-right"></i></td></tr>
+{% else %}<tr><td colspan="6" class="text-center muted py-5">No cases yet. <a href="{{ url_for('add_case') }}">Add your first case</a>.</td></tr>{% endfor %}
+</tbody></table>
+<div class="grid-2">
+  <div class="lx-card"><div class="d-flex justify-content-between"><h3>Recent activity</h3><a href="{{ url_for('case_management') }}" class="small">View timeline</a></div>
+    {% for a in activity %}<div class="act"><i class="bi {{ 'bi-file-earmark-check' if a.kind=='document' else 'bi-check-circle' if a.kind=='status' else 'bi-chat-square' }}"></i><div><b>{{ a.title }}</b><span>{{ a.case.title }} · {{ a.case.ref }}</span></div><time>{{ a.created_at|dfmt('%d %b, %I:%M %p') }}</time></div>{% else %}<p class="muted small">Activity will appear here.</p>{% endfor %}</div>
+  <div class="lx-card"><div class="d-flex justify-content-between"><h3>Priority watchlist</h3><span class="small text-primary">{{ urgent }} urgent</span></div>
+    {% for c in watch %}<div class="watch {{ 'tint-amber' if c.priority_label=='Elevated' else 'tint-blue' if c.priority_label=='Routine' }}"><div class="r"><span>{{ c.title }}</span><span class="score-{{ c.priority_label|lower }}">{{ c.priority_score }} / 100</span></div><div class="track"><u style="width:{{ c.priority_score }}%"></u></div><small>{{ ('Hearing ' ~ c.next_hearing|dfmt('%d %b')) if c.next_hearing else 'No hearing set' }}</small></div>{% else %}<p class="muted small">No pending cases.</p>{% endfor %}</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

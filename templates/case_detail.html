@@ -1,0 +1,58 @@
+{% extends 'base_app.html' %}{% from '_macros.html' import status_badge, file_icon, avatar %}
+{% set active='cases' %}{% block title %}{{ c.title }} · Lexora{% endblock %}{% block crumb %}Case management / {{ c.ref }}{% endblock %}
+{% block content %}
+<a class="eyebrow" href="{{ url_for('case_management') }}"><i class="bi bi-arrow-left"></i> Back to cases</a>
+<div class="page-head mt-2"><div>
+  <div class="chips"><span>{{ c.ref }}</span>{{ status_badge(c) }}{% if c.status=='Pending' and c.priority_label=='Urgent' %}<span class="pill pill-red">Urgent</span>{% endif %}</div>
+  <h1>{{ c.title }}</h1><p>{{ c.case_type }} dispute · Filed {{ c.filing_date|dfmt('%d %b %Y') }} · Updated {{ c.updated_at|dfmt('%d %b, %I:%M %p') }}</p></div>
+  <div class="d-flex gap-2">
+    <label class="lx-btn" for="uploadInput" style="margin:0"><i class="bi bi-upload"></i> Upload document</label>
+    {% if current_user.role=='lawyer' %}{% if c.status=='Solved' %}<button class="lx-btn lx-btn-primary" data-bs-toggle="modal" data-bs-target="#reopenModal"><i class="bi bi-arrow-counterclockwise"></i> Reopen case</button>{% else %}<button class="lx-btn lx-btn-primary" data-bs-toggle="modal" data-bs-target="#updModal"><i class="bi bi-plus-lg"></i> Add update</button>{% endif %}{% endif %}</div></div>
+<form id="uploadForm" method="post" action="{{ url_for('upload_documents', case_id=c.id) }}" enctype="multipart/form-data" hidden>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="file" id="uploadInput" name="documents" multiple accept=".pdf,.docx,.jpg,.jpeg,.png"></form>
+<div class="tabs" id="tabs"><button class="on" data-pane="overview">Overview &amp; tracking</button><button data-pane="documents">Documents ({{ docs|length }})</button><button data-pane="messages">Messages ({{ msgs|length }})</button></div>
+<div class="detail">
+ <div>
+  <div class="tab-pane on" id="pane-overview"><div class="stack">
+    <div class="lx-card"><h3>Case overview</h3><p class="muted">{{ c.summary }}</p>
+      <div class="kv"><div><small>Case type</small><b>{{ c.case_type }}</b></div><div><small>Court</small><b>{{ c.court }}</b></div><div><small>Section / order</small><b>{{ c.section }}, {{ c.act.split(',')[0] }}</b></div><div><small>Case number</small><b>{{ c.case_number or c.ref }}</b></div><div><small>Article</small><b>{{ c.article }}</b></div><div><small>Assigned lawyer</small><b>Adv. {{ c.lawyer.full_name }}</b></div></div></div>
+    <div class="lx-card"><div class="d-flex justify-content-between"><h3>Case progress</h3><span class="small text-primary fw-semibold">{{ c.progress }}% complete</span></div>
+      <div class="pbar tint-blue"><u style="width:{{ c.progress }}%;background:var(--blue)"></u></div>
+      <div class="steps">{% set ns = namespace(reached=true) %}{% for name, pct in stages %}<div class="{{ 'cur' if name==c.stage else 'done' if pct < c.progress else '' }}"><i class="bi {{ 'bi-record-circle' if name==c.stage else 'bi-check-circle' if pct < c.progress else 'bi-circle' }}"></i>{{ name }}</div>{% endfor %}</div></div>
+    <div class="lx-card"><h3>Case timeline</h3>{% for u in c.updates[:6] %}<div class="tl"><span class="ic"><i class="bi {{ 'bi-file-earmark-text' if u.kind=='document' else 'bi-folder-plus' if u.kind=='status' else 'bi-calendar3' }}"></i></span><div><small>{{ u.created_at|dfmt('%d %b · %I:%M %p') }}</small><b>{{ u.title }}</b><p>{{ u.body }}</p></div></div>{% endfor %}</div>
+  </div></div>
+  <div class="tab-pane lx-card" id="pane-documents"><div class="d-flex justify-content-between"><h3>Documents</h3><label for="uploadInput" class="text-primary small fw-semibold" style="cursor:pointer">Upload document</label></div>
+    {% for d in docs %}<div class="doc">{{ file_icon(d.original_name) }}<div><a href="{{ url_for('view_document', doc_id=d.id) }}" class="doc-open" data-name="{{ d.original_name }}" data-dl="{{ url_for('download_document', doc_id=d.id) }}" style="color:var(--ink);font-weight:600">{{ d.original_name }}</a><small>{{ d.uploaded_at|dfmt('%d %b') }} · {{ d.uploader_name }} · {{ human_size(d.size) }}</small></div><a class="dl" href="{{ url_for('download_document', doc_id=d.id) }}" title="Download"><i class="bi bi-download"></i></a></div>
+    {% else %}<p class="muted small">No documents yet. Upload one to keep everything in a single place.</p>{% endfor %}</div>
+  <div class="tab-pane lx-card" id="pane-messages"><h3>Messages with {{ other.full_name }}</h3>
+    <div id="thread">{% for m in msgs %}<div class="msg {{ 'me' if m.sender_id==current_user.id else 'them' }}">{{ m.body }}<small>{{ m.created_at|dfmt('%d %b, %H:%M') }}</small></div>{% else %}<p class="muted small" id="noMsg">No messages yet.</p>{% endfor %}</div>
+    <div class="d-flex gap-2 mt-3"><input class="lx-input" id="msgBody" placeholder="Write a message…" maxlength="1000"><button class="lx-btn lx-btn-primary" id="sendMsg" data-to="{{ other.id }}">Send</button></div></div>
+ </div>
+ <aside class="stack">
+  <div class="hearing-card"><div class="eyebrow" style="color:#9fb0d3"><i class="bi bi-calendar3"></i> Next hearing</div>
+    {% if c.next_hearing and c.status=='Pending' %}<h2>{{ c.next_hearing|dfmt('%d %b %Y') }}</h2><p>{{ c.next_hearing|dfmt('%I:%M %p') }}</p><p class="small">{{ c.court }}</p><button class="lx-btn" id="calBtn" data-date="{{ c.next_hearing.strftime('%Y%m%dT%H%M00') }}" data-title="{{ c.title }}"><i class="bi bi-calendar-plus"></i> Add to calendar</button>
+    {% else %}<h2>{{ 'Closed' if c.status=='Solved' else 'Not scheduled' }}</h2>{% endif %}</div>
+  <div class="lx-card"><h3>Priority &amp; next action</h3><div class="d-flex justify-content-between align-items-center"><span class="big-score" style="color:{{ 'var(--red)' if c.priority_label=='Urgent' else 'var(--amber)' if c.priority_label=='Elevated' else 'var(--blue)' }}">{{ c.priority_score }}</span>{% if c.status=='Pending' %}<span class="pill {{ 'pill-red' if c.priority_label=='Urgent' else 'pill-amber' }}">{{ c.priority_label }}</span>{% endif %}</div>
+    <p class="muted small mt-2">Priority score / 100{% if days is not none and c.status=='Pending' %} · Hearing in {{ days }} day(s){% endif %}</p></div>
+  <div class="lx-card"><h3>{{ 'Client' if current_user.role=='lawyer' else 'Lawyer' }}</h3><div class="d-flex gap-3 align-items-center mb-3">{{ avatar(other, 44) }}<div><a href="{{ url_for('profile', user_id=other.id) }}"><b>{{ other.full_name }}</b></a><div class="muted small">View profile</div></div></div><button class="lx-btn lx-btn-block mb-2" data-call="{{ other.id }}" data-name="{{ other.full_name }}"><i class="bi bi-camera-video"></i> Video call</button><button class="lx-btn lx-btn-block" id="msgTab"><i class="bi bi-chat-square"></i> Message {{ 'client' if current_user.role=='lawyer' else 'lawyer' }}</button></div>
+  <div class="ai-card"><i class="bi bi-stars text-primary"></i><b>Prepare with Lexora AI</b>Summarize this matter or explore the requirements for your next step.<div class="mt-2"><a href="{{ url_for('ai_assistant', case=c.id) }}"><b style="display:inline;color:var(--blue)">Ask about this case →</b></a></div></div>
+ </aside>
+</div>
+{% if current_user.role=='lawyer' %}
+<div class="modal fade" id="updModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="post" action="{{ url_for('add_update', case_id=c.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="modal-header"><h5 class="modal-title">Add case update</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="mb-3"><label class="lx-label">Title *</label><input class="lx-input" name="title" required maxlength="160"></div>
+  <div class="mb-3"><label class="lx-label">Details</label><textarea class="lx-textarea" name="body" maxlength="500"></textarea></div>
+  <div class="mb-3"><label class="lx-label">Stage</label><select class="lx-select" name="stage">{% for name, p in stages %}<option {{ 'selected' if name==c.stage }}>{{ name }}</option>{% endfor %}</select></div>
+  <label><input type="checkbox" name="solved" class="me-2">Mark case as solved</label></div>
+  <div class="modal-footer"><button class="lx-btn lx-btn-primary">Save update</button></div></form></div></div>
+<div class="modal fade" id="reopenModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="post" action="{{ url_for('reopen_case', case_id=c.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="modal-header"><h5 class="modal-title">Reopen {{ c.ref }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><p class="muted small">The case moves back to Pending, the client is notified, and a "Case reopened" entry is added to the timeline.</p>
+  <div class="mb-3"><label class="lx-label">Reason for reopening *</label><textarea class="lx-textarea" name="reason" required maxlength="500" placeholder="e.g. Appeal filed, new evidence received"></textarea></div>
+  <div class="mb-3"><label class="lx-label">Resume from stage</label><select class="lx-select" name="stage">{% for name, p in stages if name != 'Resolution' %}<option {{ 'selected' if name=='Evidence' }}>{{ name }}</option>{% endfor %}</select></div>
+  <div class="mb-3"><label class="lx-label">Next hearing</label><input class="lx-input" type="datetime-local" name="next_hearing"></div>
+  <div><label class="lx-label">Priority level</label><select class="lx-select" name="priority_level"><option>Routine</option><option selected>Elevated</option><option>Urgent</option></select></div></div>
+  <div class="modal-footer"><button class="lx-btn lx-btn-primary">Reopen case</button></div></form></div></div>{% endif %}
+{% endblock %}
+{% block scripts %}{% include '_doc_modal.html' %}<script src="{{ url_for('static', filename='js/doc_viewer.js') }}"></script><script src="{{ url_for('static', filename='js/case_detail.js') }}"></script>{% endblock %}

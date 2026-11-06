@@ -1,0 +1,24 @@
+{% extends 'base_app.html' %}{% from '_macros.html' import file_icon %}{% set active='overview' %}{% block title %}Lawyer verification · Lexora{% endblock %}{% block crumb %}Lawyer verification{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Get verified</div><h1>Lawyer verification</h1><p>Submit your Lawyer ID card or Bar Council certificate. The Lexora admin team reviews it and your profile is verified once approved.</p></div></div>
+<div class="detail">
+ <div class="stack">
+  <div class="lx-card">
+    {% if state == 'verified' %}<h3><span class="pill pill-green">Verified</span></h3><p class="muted mb-0">Your Lawyer ID was approved. The verified badge is shown on your profile and in the lawyer directory.</p>
+    {% elif state == 'pending' %}<h3><span class="pill pill-amber">Under review</span></h3><p class="muted mb-0">We received your ID. It is with the Lexora admin team for review. Check this page or your dashboard for the result. You can replace the file below if you uploaded the wrong one.</p>
+    {% elif state == 'rejected' %}<h3><span class="pill pill-red">Not accepted</span></h3><p class="mb-0"><b>Reason:</b> {{ subs[0].review_note }}</p><p class="muted small mt-2 mb-0">Upload a corrected file below to try again.</p>
+    {% else %}<h3><span class="pill pill-amber">ID not submitted</span></h3><p class="muted mb-0">Upload your ID to start verification.</p>{% endif %}
+  </div>
+  {% if state != 'verified' %}<form class="lx-card" method="post" enctype="multipart/form-data" id="idForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h3>{{ 'Upload a new ID' if subs else 'Upload your ID' }}</h3>
+    <label class="id-pick"><i class="bi bi-upload"></i><span id="idName">Choose a PDF, JPG or PNG (max 8 MB)</span><input type="file" name="lawyer_id" id="lawyerId" accept=".pdf,.jpg,.jpeg,.png" hidden></label>
+    <div class="hint">Make sure your name and Bar enrollment number ({{ current_user.bar_number or 'not set' }}) are clearly readable. Only you and the Lexora admin team can see this file.</div>
+    <button class="lx-btn lx-btn-primary mt-3" id="idSubmit"><i class="bi bi-send"></i> Submit for verification</button></form>{% endif %}
+ </div>
+ <aside class="lx-card"><h3>Your submissions</h3>
+  {% for s in subs %}<div class="doc">{{ file_icon(s.original_name) }}<div><a href="{{ url_for('verification_file', sid=s.id) }}" class="doc-open" data-name="{{ s.original_name }}" data-dl="{{ url_for('verification_file', sid=s.id, dl=1) }}" style="color:var(--ink);font-weight:600">{{ s.original_name }}</a><small>{{ s.submitted_at|dfmt('%d %b %Y') }} · {{ human_size(s.size) }}</small></div>
+    <span class="pill {{ 'pill-green' if s.status=='approved' else 'pill-red' if s.status=='rejected' else 'pill-grey' if s.status=='replaced' else 'pill-amber' }}">{{ 'Under review' if s.status=='pending' else s.status|capitalize }}</span></div>
+  {% else %}<p class="muted small mb-0">Nothing submitted yet.</p>{% endfor %}</aside>
+</div>
+{% endblock %}
+{% block scripts %}{% include '_doc_modal.html' %}<script src="{{ url_for('static', filename='js/doc_viewer.js') }}"></script><script src="{{ url_for('static', filename='js/verification.js') }}"></script>{% endblock %}

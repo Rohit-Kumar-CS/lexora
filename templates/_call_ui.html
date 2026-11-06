@@ -1,0 +1,17 @@
+<div id="callOverlay" class="call-overlay" hidden>
+  <div class="call-stage">
+    <video id="remoteVideo" autoplay playsinline></video>
+    <div id="callStatus" class="call-status"></div>
+    <video id="localVideo" class="call-local" autoplay playsinline muted></video>
+    <div class="call-bar">
+      <button id="cMic" title="Mute / unmute"><i class="bi bi-mic"></i></button>
+      <button id="cCam" title="Camera on / off"><i class="bi bi-camera-video"></i></button>
+      <button id="cEnd" class="end" title="End call"><i class="bi bi-telephone-x"></i></button>
+    </div>
+  </div>
+</div>
+<div id="incoming" class="incoming" hidden>
+  <span class="avatar" id="inAv"></span>
+  <div class="grow"><b id="inName"></b><div class="small muted"><i class="bi bi-camera-video"></i> Incoming video call…</div></div>
+  <button class="lx-btn lx-btn-sm" id="inDecline">Decline</button><button class="lx-btn lx-btn-primary lx-btn-sm" id="inAccept">Accept</button>
+</div>
