@@ -8,7 +8,7 @@ The Admin Portal (lawyer verification) is built in at /admin, see admin_portal.p
 import os, re, sys, uuid, secrets, hmac, hashlib, logging
 from datetime import datetime, date, timedelta
 from flask import (Flask, render_template, request, redirect, url_for, flash,
-                   jsonify, abort, send_from_directory)
+                   jsonify, abort, send_from_directory, session, make_response)
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import (LoginManager, UserMixin, login_user, logout_user,
                          login_required, current_user)
@@ -95,6 +95,8 @@ def security_headers(resp):
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()")
     if IS_PROD: resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    if resp.mimetype == "text/html" and current_user.is_authenticated:
+        resp.headers.setdefault("Cache-Control", "no-store")     # Back button must not show a private page after sign-out
     return resp
 
 
@@ -510,7 +512,13 @@ def login():
 @app.route("/logout")
 @login_required
 def logout():
-    logout_user(); return redirect(url_for("home"))
+    logout_user()
+    session.clear()
+    resp = redirect(url_for("home"))
+    resp.delete_cookie(app.config.get("REMEMBER_COOKIE_NAME", "remember_token"), path="/",
+                       secure=IS_PROD, httponly=True, samesite="Lax")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 # ----------------------------------------------------------------- delete a lawyer account
